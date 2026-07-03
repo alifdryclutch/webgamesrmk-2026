@@ -64,6 +64,20 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return true;
+        return $this->hasAnyRole(['admin', 'super_admin']);
     }
+
+    public function gameHistories()
+{
+    return $this->hasMany(GameHistory::class);
+}
+protected static function booted()
+{
+    static::created(function ($user) {
+        if (!$user->roles()->exists()) {
+            $user->assignRole('user');
+        }
+    });
+}
+
 }

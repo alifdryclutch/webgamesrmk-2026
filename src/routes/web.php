@@ -1,8 +1,16 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DiceGameController;
+use App\Http\Controllers\GameController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SnakeGameController;
+use App\Http\Controllers\TicTacToeController;
+// AdController removed
+use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
-use Illuminate\Support\Facades\Response;
 
 /* NOTE: Do Not Remove
 / Livewire asset handling if using sub folder in domain
@@ -18,6 +26,40 @@ Livewire::setScriptRoute(function ($handle) {
 /*
 / END
 */
-Route::get('/', function () {
-    return view('welcome');
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware('auth')
+    ->name('dashboard');
+
+Route::get('/games', [GameController::class, 'index'])
+    ->name('games.index');
+
+Route::get('/games/dice', [DiceGameController::class, 'index'])
+    ->name('games.dice');
+
+Route::get('/games/tic-tac-toe', [TicTacToeController::class, 'index'])
+    ->name('games.tic-tac-toe');
+
+Route::get('/games/snake', [SnakeGameController::class, 'index'])
+    ->name('games.snake');
+
+Route::post('/games/result', [GameController::class, 'storeResult'])
+    ->middleware('auth')
+    ->name('games.result');
+
+// Ads feature removed
+
+Route::redirect('/profilehalaman', '/profile');
+
+// Profile Routes
+Route::middleware('auth')->prefix('profile')->group(function () {
+    Route::get('/', [ProfileController::class, 'show'])->name('profile.show');
+    Route::get('/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+require __DIR__.'/auth.php';
+

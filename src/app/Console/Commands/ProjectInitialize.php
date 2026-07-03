@@ -25,7 +25,7 @@ class ProjectInitialize extends Command
      */
     public function handle()
     {
-        $this->call('migrate:fresh', [
+        $this->call('migrate', [
             '--force' => true,
         ]);
         $this->call('shield:generate', [
