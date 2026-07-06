@@ -136,5 +136,9 @@
 @if (Route::has('login'))
     <div class="h-14.5 hidden lg:block"></div>
 @endif
+
+<section class="w-full max-w-4xl mt-8">
+    <x-global-leaderboard :players="$globalTopPlayers" />
+</section>
 </body>
 </html>

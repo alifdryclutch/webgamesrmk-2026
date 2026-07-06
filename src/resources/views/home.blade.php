@@ -107,7 +107,7 @@
 
 <!-- Games -->
 
-<section class="max-w-7xl mx-auto px-6 pb-20">
+<section class="max-w-7xl mx-auto px-6 pb-12">
 
     <h2 class="text-3xl font-bold mb-8 text-gray-900 dark:text-white">
 
@@ -154,6 +154,10 @@
 
     </div>
 
+</section>
+
+<section class="max-w-7xl mx-auto px-6 pb-20">
+    <x-global-leaderboard :players="$globalTopPlayers" />
 </section>
 
 </body>

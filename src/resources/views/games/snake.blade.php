@@ -69,6 +69,13 @@
                     📌 Use arrow keys or WASD to control the snake
                 </div>
 
+                <div class="mt-8 text-left bg-gray-50 dark:bg-gray-900/40 rounded-xl p-4">
+                    <h2 class="text-lg font-bold text-gray-800 dark:text-white mb-3">Leaderboard Snake</h2>
+                    <div id="leaderboardList" data-game="snake" class="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+                        Memuat leaderboard...
+                    </div>
+                </div>
+
             </div>
 
         </div>

@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let gamePaused = false;
     let gameOver = false;
     let gameLoopId = null;
+    let resultSent = false;
 
     // UI Elements
     const scoreDisplay = document.getElementById('score');
@@ -33,6 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const startButton = document.getElementById('startButton');
     const pauseButton = document.getElementById('pauseButton');
     const resetButton = document.getElementById('resetButton');
+    const leaderboardList = document.getElementById('leaderboardList');
 
     // Initialize best score display
     bestScoreDisplay.textContent = bestScore;
@@ -51,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
         gameRunning = true;
         gameOver = false;
         gamePaused = false;
+        resultSent = false;
         gameStatusDisplay.textContent = "🎮 Game Running";
         gameStatusDisplay.className = "text-xl font-bold text-green-600 h-8 mb-6";
         
@@ -91,6 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
         gameRunning = false;
         gamePaused = false;
         gameOver = false;
+        resultSent = false;
         
         scoreDisplay.textContent = '0';
         gameStatusDisplay.textContent = "Press START to play";
@@ -158,8 +162,6 @@ document.addEventListener('DOMContentLoaded', () => {
             // Generate new food
             generateFood();
             
-            // Send result to server
-            sendGameResult({ game: 'snake', result: 'eat', score: score });
         } else {
             // Remove tail if no food eaten
             snake.pop();
@@ -273,6 +275,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function sendGameResult(payload) {
+        if (resultSent) {
+            return;
+        }
+
+        resultSent = true;
+
         try {
             const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
             if (!token) return;
@@ -286,12 +294,58 @@ document.addEventListener('DOMContentLoaded', () => {
                 },
                 credentials: 'same-origin',
                 body: JSON.stringify(payload)
-            }).catch(() => {});
+            })
+                .then(() => loadLeaderboard())
+                .catch(() => {});
         } catch (e) {
             // noop
         }
     }
 
+    function loadLeaderboard() {
+        if (!leaderboardList) {
+            return;
+        }
+
+        fetch('/games/snake/leaderboard', {
+            headers: { 'Accept': 'application/json' },
+            credentials: 'same-origin',
+        })
+            .then(response => response.ok ? response.json() : Promise.reject())
+            .then(data => renderLeaderboard(data.leaderboard || []))
+            .catch(() => {
+                leaderboardList.textContent = 'Leaderboard belum tersedia.';
+            });
+    }
+
+    function renderLeaderboard(players) {
+        if (!players.length) {
+            leaderboardList.textContent = 'Belum ada skor tersimpan.';
+            return;
+        }
+
+        leaderboardList.innerHTML = players.map(player => `
+            <div class="flex items-center justify-between gap-3 rounded-lg bg-white dark:bg-gray-800 px-3 py-2">
+                <div class="min-w-0">
+                    <div class="font-semibold text-gray-800 dark:text-white">#${player.rank} ${escapeHtml(player.name)}</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400">${player.plays} main • ${player.wins} menang</div>
+                </div>
+                <div class="font-bold text-green-600">${player.best_score}</div>
+            </div>
+        `).join('');
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;',
+        }[character]));
+    }
+
     // Initial draw
     draw();
+    loadLeaderboard();
 });

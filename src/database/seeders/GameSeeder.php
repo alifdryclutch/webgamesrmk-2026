@@ -38,6 +38,7 @@ class GameSeeder extends Seeder
             [
                 'title' => 'Memory Card',
                 'slug' => 'memory-card',
+                'game_url' => '/games/memory-card',
                 'description' => 'Flip cards and match pairs to test your memory and concentration skills.',
                 'thumbnail' => 'https://images.example.com/memory-card.jpg',
                 'is_active' => true,

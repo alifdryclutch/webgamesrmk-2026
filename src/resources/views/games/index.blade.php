@@ -33,6 +33,10 @@
 
         </div>
 
+        <div class="mt-8">
+            <x-global-leaderboard :players="$globalTopPlayers" />
+        </div>
+
     </div>
 
 </x-app-layout>

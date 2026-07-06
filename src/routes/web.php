@@ -5,6 +5,7 @@ use App\Http\Controllers\DiceGameController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\MemoryCardGameController;
 use App\Http\Controllers\SnakeGameController;
 use App\Http\Controllers\TicTacToeController;
 // AdController removed
@@ -45,9 +46,18 @@ Route::get('/games/tic-tac-toe', [TicTacToeController::class, 'index'])
 Route::get('/games/snake', [SnakeGameController::class, 'index'])
     ->name('games.snake');
 
+Route::get('/games/memory-card', [MemoryCardGameController::class, 'index'])
+    ->name('games.memory-card');
+
 Route::post('/games/result', [GameController::class, 'storeResult'])
     ->middleware('auth')
     ->name('games.result');
+
+Route::get('/games/{game}/leaderboard', [GameController::class, 'leaderboard'])
+    ->name('games.leaderboard');
+
+Route::get('/leaderboard/players', [GameController::class, 'topPlayers'])
+    ->name('leaderboard.players');
 
 // Ads feature removed
 
@@ -62,4 +72,3 @@ Route::middleware('auth')->prefix('profile')->group(function () {
 });
 
 require __DIR__.'/auth.php';
-
