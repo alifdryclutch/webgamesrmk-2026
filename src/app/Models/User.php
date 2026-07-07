@@ -23,6 +23,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
      */
     protected $fillable = [
         'avatar_url',
+        'google_id',
         'name',
         'email',
         'password',
@@ -54,6 +55,10 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     public function getFilamentAvatarUrl(): ?string
     {
         if ($this->avatar_url) {
+            if (str_starts_with($this->avatar_url, 'http://') || str_starts_with($this->avatar_url, 'https://')) {
+                return $this->avatar_url;
+            }
+
             return asset('storage/' . $this->avatar_url);
         } else {
             $hash = md5(strtolower(trim($this->email)));
